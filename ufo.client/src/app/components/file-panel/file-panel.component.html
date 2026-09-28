@@ -15,9 +15,10 @@
           Home
         </button>
         <button (click)="createSnapshot()" title="Create Snapshot">Snapshot</button>
-        <button (click)="enableFilesView()" [class.active-view]="isFilesView" title="Files view">Files</button>
-        <button (click)="enableVideosView()" [class.active-view]="isVideosView" title="Videos view">Videos</button>
-        <button (click)="enableImagesView()" [class.active-view]="isImagesView" title="Images view">Images</button>
+        <button (click)="setView('list')" [class.active-view]="isFilesView" title="List view">List</button>
+        <button (click)="setView('tree')" [class.active-view]="isTreeView" title="Tree view">Tree</button>
+        <button (click)="setView('images')" [class.active-view]="isImagesView" title="Images view">Images</button>
+        <button (click)="setView('videos')" [class.active-view]="isVideosView" title="Video view">Video</button>
         <span class="nav-label">Nav:</span>
         <button (click)="navigateBackward()" [disabled]="!canNavigateBackward" title="Backward">
           <mat-icon>arrow_back</mat-icon>
@@ -106,7 +107,18 @@
     </div>
   }
 
-  @if (selectedFolder) {
+  @if (selectedFolder && isTreeView) {
+    <app-file-tree
+      [folder]="selectedFolder"
+      [folderData]="folderData"
+      [roots]="fileSystemRoot.roots"
+      (folderSelected)="onTreeFolderSelected($event)"
+      (selectionChanged)="onSelectionChanged($event)"
+      (loadFailed)="onTreeLoadFailed($event)">
+    </app-file-tree>
+  }
+
+  @if (selectedFolder && !isTreeView) {
     <app-folder-details
       [folderData]="folderData"
       [isFilesView]="isFilesView"

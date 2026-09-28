@@ -1,0 +1,148 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  /* The app shell sets text-align: center; a tree reads from the left. */
+  text-align: left;
+  background-color: var(--ufo-bg-surface);
+  /* The List view's lettering, so switching views does not change the type.
+     The grid paints with AG Grid's Quartz font, which is set through its theme
+     rather than CSS and so cannot be inherited here - this mirrors it by hand,
+     as grid-theme.ts does for the colours. Keep the two in step. */
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu,
+    Cantarell, 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+}
+
+.tree-progress {
+  flex: 0 0 auto;
+}
+
+/* Scrolls on its own, so a deep branch does not push the panel's toolbar away. */
+.tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0;
+  color: var(--ufo-text);
+  scrollbar-color: var(--ufo-scrollbar-thumb) var(--ufo-bg-surface);
+}
+
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* The grid's text row height. */
+  height: 28px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.tree-row:hover {
+  background-color: var(--ufo-bg-row-hover);
+}
+
+.tree-row.current {
+  background-color: var(--ufo-accent-tint);
+}
+
+.tree-row.current .name {
+  font-weight: 600;
+  color: var(--ufo-text-strong);
+}
+
+.tree-row.selected {
+  background-color: var(--ufo-accent-strong);
+  color: var(--ufo-text-on-accent);
+}
+
+.tree-row.hidden-item {
+  opacity: 0.6;
+}
+
+.toggle,
+.toggle-spacer {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ufo-text-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background-color: var(--ufo-bg-control-hover);
+  color: var(--ufo-text);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.label:focus-visible {
+  outline: none;
+  border-color: var(--ufo-accent-strong);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The size the List view draws its name-column icons at. */
+mat-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.folder-icon {
+  color: var(--ufo-folder-icon);
+}
+
+.file-icon {
+  color: var(--ufo-text-muted);
+}
+
+.tree-row.selected .file-icon {
+  color: inherit;
+}
+
+.flag-icon {
+  color: var(--ufo-danger-text);
+}
+
+/* Under the row it belongs to, so a slow folder shows where it is loading. */
+.row-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+}

@@ -1,0 +1,56 @@
+@if (isResolving) {
+  <mat-progress-bar class="tree-progress" mode="indeterminate"></mat-progress-bar>
+}
+
+<div class="tree" role="tree">
+  @for (row of rows; track trackRow($index, row)) {
+    @if (row.kind === 'folder') {
+      <div
+        class="tree-row folder-row"
+        role="treeitem"
+        [class.current]="row.isCurrent"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-expanded]="row.hasChildren ? row.isExpanded : null"
+        [attr.aria-current]="row.isCurrent ? 'location' : null"
+        [style.padding-left.px]="row.depth * 20 + 4">
+        @if (row.hasChildren) {
+          <button
+            type="button"
+            class="toggle"
+            tabindex="-1"
+            [attr.aria-label]="(row.isExpanded ? 'Collapse ' : 'Expand ') + row.name"
+            (click)="onToggle(row, $event)">
+            <mat-icon>{{ row.isExpanded ? 'expand_more' : 'chevron_right' }}</mat-icon>
+          </button>
+        } @else {
+          <span class="toggle-spacer"></span>
+        }
+        <button type="button" class="label" [title]="row.path" (click)="onFolderClick(row)">
+          <mat-icon class="folder-icon">{{ row.isExpanded ? 'folder_open' : 'folder' }}</mat-icon>
+          <span class="name">{{ row.name }}</span>
+        </button>
+        @if (row.isLoading) {
+          <mat-progress-bar class="row-progress" mode="indeterminate"></mat-progress-bar>
+        }
+      </div>
+    } @else {
+      <div
+        class="tree-row file-row"
+        role="treeitem"
+        [class.selected]="row.isSelected"
+        [class.hidden-item]="row.item.isHidden"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-selected]="row.isSelected"
+        [style.padding-left.px]="row.depth * 20 + 4">
+        <span class="toggle-spacer"></span>
+        <button type="button" class="label" [title]="row.item.fullPath" (click)="onFileClick(row, $event)">
+          <mat-icon class="file-icon">description</mat-icon>
+          <span class="name">{{ row.name }}</span>
+          @if (row.item.isFlagEnabled) {
+            <mat-icon class="flag-icon" aria-label="Flagged">flag</mat-icon>
+          }
+        </button>
+      </div>
+    }
+  }
+</div>

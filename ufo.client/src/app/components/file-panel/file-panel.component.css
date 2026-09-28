@@ -126,7 +126,7 @@
   cursor: default;
 }
 
-/* Highlight for the currently selected view (Files / Videos / Images). */
+/* Highlight for the currently selected view (List / Tree / Images / Video). */
 .drive-list button.active-view {
   background-color: var(--ufo-accent-strong);
   border-color: var(--ufo-accent);

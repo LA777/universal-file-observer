@@ -1,3 +1,6 @@
+<!-- animateRows off: rows are identified by path, so opening a folder reads to
+     the grid as rows leaving, arriving and re-sorting, and it slid every one of
+     them into place. A listing should simply appear. -->
 <ag-grid-angular
   class="folder-grid"
   [theme]="gridTheme"
@@ -9,6 +12,7 @@
   [headerHeight]="28"
   [rowSelection]="rowSelection"
   [getRowId]="getRowId"
+  [animateRows]="false"
   [stopEditingWhenCellsLoseFocus]="true"
   [suppressClickEdit]="true"
   (gridReady)="onGridReady($event)"

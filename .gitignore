@@ -398,6 +398,9 @@ FodyWeavers.xsd
 *.sln.iml
 /ufo.client/package-lock.json
 *.db
+# SQLite's write-ahead log and shared-memory files, beside any open database.
+*.db-shm
+*.db-wal
 
 # Custom files
 /ufo.client/AUTH_IMPLEMENTATION.md
@@ -426,6 +429,11 @@ _docs/
 # per-user data directory, but a run whose data directory resolves to the
 # content root would drop it here.
 jwt-signing-key
+
+# Key the installation seals its stored TLS certificate with
+# (CertificateProtector). Lives in the data directory, beside the signing key,
+# and lands in the content root for the same reason.
+cert-protection-key
 
 # Local-only Compose overrides: host paths that exist on one machine.
 docker-compose.override.yml

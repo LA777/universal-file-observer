@@ -36,6 +36,7 @@ import {
   FolderDetailsComponent,
   RenameRequest,
 } from '../folder-details/folder-details.component';
+import { FileTreeComponent, TreeLoadFailure } from '../file-tree/file-tree.component';
 import { STRICT_FILE_NAME_RULES } from '../../shared/file-name-validation';
 import { fullNameOf, isParentRow, FOLDER_EXTENSION_LABEL } from '../../shared/fs-item';
 
@@ -52,7 +53,8 @@ import { fullNameOf, isParentRow, FOLDER_EXTENSION_LABEL } from '../../shared/fs
     MatProgressBarModule,
     MatMenuModule,
     FolderDetailsComponent,
-    FolderTabsComponent
+    FolderTabsComponent,
+    FileTreeComponent
   ]
 })
 export class FilePanelComponent implements OnInit, OnDestroy {
@@ -79,9 +81,23 @@ export class FilePanelComponent implements OnInit, OnDestroy {
   fileSystemRoot: FileSystemRoot;
   selectedFolder: Folder;
   folderData: FsItemUi[] = [];
-  isFilesView: boolean = true;
-  isVideosView: boolean = false;
-  isImagesView: boolean = false;
+  view: PanelView = 'list';
+
+  get isFilesView(): boolean {
+    return this.view === 'list';
+  }
+
+  get isTreeView(): boolean {
+    return this.view === 'tree';
+  }
+
+  get isVideosView(): boolean {
+    return this.view === 'videos';
+  }
+
+  get isImagesView(): boolean {
+    return this.view === 'images';
+  }
 
   /** Replaced by the host's own rules as soon as the root listing arrives. */
   nameRules: FileNameRules = STRICT_FILE_NAME_RULES;
@@ -381,22 +397,34 @@ export class FilePanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  enableFilesView() {
-    this.isFilesView = true;
-    this.isVideosView = false;
-    this.isImagesView = false;
+  /**
+   * Switches how the folder is shown.
+   *
+   * The tree and the grid are different components, so crossing between them
+   * throws the one being left away - and with it the only record of what was
+   * selected and of any half-typed new entry. Both are dropped here too, so the
+   * toolbar never acts on rows that are no longer on screen.
+   */
+  setView(view: PanelView) {
+    if (view === this.view) {
+      return;
+    }
+
+    if (view === 'tree' || this.view === 'tree') {
+      this.selectedItems = [];
+      this.draftItem = null;
+    }
+
+    this.view = view;
   }
 
-  enableVideosView() {
-    this.isFilesView = false;
-    this.isVideosView = true;
-    this.isImagesView = false;
+  /** A folder clicked in the tree: go there as any other navigation would. */
+  onTreeFolderSelected(path: string) {
+    this.navigateToPath(path);
   }
 
-  enableImagesView() {
-    this.isFilesView = false;
-    this.isVideosView = false;
-    this.isImagesView = true;
+  onTreeLoadFailed(failure: TreeLoadFailure) {
+    this.showErrorDialog(failure.error, 'open the folder', failure.path);
   }
 
   onRowDoubleClick(fsItem: FsItemUi) {
@@ -598,9 +626,12 @@ export class FilePanelComponent implements OnInit, OnDestroy {
     return this.selectedItems.length > 0;
   }
 
-  /** A new entry needs a folder to go in, and only one blank row at a time. */
+  /**
+   * A new entry needs a folder to go in, and only one blank row at a time. Not
+   * in the tree, which has no blank row to type the name into.
+   */
   get canCreate(): boolean {
-    return !!this.selectedFolder && !this.draftItem;
+    return !!this.selectedFolder && !this.draftItem && !this.isTreeView;
   }
 
   /** There is no renaming two entries to one name, so this wants exactly one. */
@@ -1173,6 +1204,9 @@ export class FilePanelComponent implements OnInit, OnDestroy {
     openMessageDialog(this.dialog, dialogData);
   }
 }
+
+/** How a panel shows its folder: the grid in one of its three modes, or the tree. */
+export type PanelView = 'list' | 'tree' | 'images' | 'videos';
 
 /** "the folder \"backup\"", "3 items" - the subject of a confirmation question. */
 function describeItems(items: FsItemUi[]): string {

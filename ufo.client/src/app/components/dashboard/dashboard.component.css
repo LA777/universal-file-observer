@@ -1,7 +1,11 @@
 :host {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  /* Zero basis, not auto: the page takes the height the header leaves and
+     scrolls inside it. With auto it started from its content's full height -
+     every row of an expanded Tree view - and the shrink needed to fit the
+     window was shared with the header, which lost several pixels. */
+  flex: 1 1 0;
   min-height: 0;
 }
 
